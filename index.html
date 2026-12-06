@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0426: Rune Runner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD Bar -->
+    <header class="hud-bar" aria-label="Game HUD">
+      <div class="hud-brand">
+        <span class="hud-code">G0426</span>
+        <h1 class="hud-title">Rune Runner</h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill" title="Current Level">
+          <span class="stat-label">LEVEL</span>
+          <span class="stat-value" id="hud-level">1 / 5</span>
+        </div>
+        <div class="stat-pill stat-runes" title="Runes Collected">
+          <span class="stat-label">RUNES</span>
+          <span class="stat-value" id="hud-runes">0 / 4</span>
+        </div>
+        <div class="stat-pill" title="Health">
+          <span class="stat-label">LIFE</span>
+          <span class="stat-value hearts" id="hud-hearts">♥♥♥</span>
+        </div>
+        <div class="stat-pill" title="Time Remaining">
+          <span class="stat-label">TIME</span>
+          <span class="stat-value" id="hud-timer">∞</span>
+        </div>
+        <div class="stat-pill stat-score" title="Total Score">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-pill stat-dash" title="Arcane Dash (Spacebar)">
+          <span class="stat-label">DASH</span>
+          <span class="stat-value" id="hud-dash">READY</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-levels" class="hud-btn" type="button" title="Choose Level (1-5)">Levels</button>
+        <button id="btn-pause" class="hud-btn" type="button" title="Pause (P)">Pause</button>
+        <button id="btn-restart" class="hud-btn" type="button" title="Restart Level (R)">Restart</button>
+        <button id="btn-mute" class="hud-btn" type="button" title="Toggle Sound (M)">🔊</button>
+      </div>
+    </header>
+
+    <!-- Sub-bar for current level objective -->
+    <div class="objective-strip">
+      <span class="objective-badge" id="hud-level-name">Level 1: Whispering Glade</span>
+      <span class="objective-text" id="hud-objective">Collect all 4 runes to unlock the Enchanted Portal.</span>
+    </div>
+
+    <!-- Main Game Canvas Stage -->
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="560" aria-label="Rune Runner Game Canvas"></canvas>
+
+      <!-- Start / Title Overlay -->
+      <div id="overlay-start" class="overlay active">
+        <div class="overlay-card">
+          <div class="crest">✦</div>
+          <p class="eyebrow">FANTASY · G0426</p>
+          <h2>Rune Runner</h2>
+          <p class="subtitle">
+            Collect magical runes to shatter ancient seals and unlock paths through an enchanted world.
+          </p>
+
+          <div class="controls-grid">
+            <div class="control-item"><kbd>WASD</kbd> / <kbd>Arrows</kbd><span>Move</span></div>
+            <div class="control-item"><kbd>Space</kbd><span>Arcane Dash</span></div>
+            <div class="control-item"><kbd>R</kbd><span>Restart Level</span></div>
+            <div class="control-item"><kbd>P</kbd><span>Pause</span></div>
+          </div>
+
+          <div class="overlay-buttons">
+            <button id="btn-play" class="btn-primary" type="button">Begin Quest</button>
+            <button id="btn-open-levels" class="btn-secondary" type="button">Select Level (1–5)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Select Overlay -->
+      <div id="overlay-levels" class="overlay">
+        <div class="overlay-card overlay-wide">
+          <p class="eyebrow">ENCHANTED REALMS</p>
+          <h2>Select a Level</h2>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="overlay-buttons">
+            <button id="btn-close-levels" class="btn-secondary" type="button">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">TIME SUSPENDED</p>
+          <h2>Game Paused</h2>
+          <p class="subtitle" id="pause-level-desc">Take a breath before braving the arcane guardians.</p>
+          <div class="overlay-buttons">
+            <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn-secondary" type="button">Restart Level</button>
+            <button id="btn-pause-levels" class="btn-secondary" type="button">Level Select</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="overlay-win" class="overlay">
+        <div class="overlay-card">
+          <div class="crest crest-gold">✦</div>
+          <p class="eyebrow" id="win-eyebrow">PATH UNLOCKED</p>
+          <h2 id="win-title">Level Complete!</h2>
+          <p class="subtitle" id="win-message">The enchanted seal breaks and the portal guides you onward.</p>
+
+          <div class="summary-stats">
+            <div class="summary-box">
+              <span class="summary-label">Runes</span>
+              <span class="summary-val" id="win-runes">4 / 4</span>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">Time Bonus</span>
+              <span class="summary-val" id="win-time-bonus">+0</span>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">Total Score</span>
+              <span class="summary-val" id="win-score">0</span>
+            </div>
+          </div>
+
+          <div class="overlay-buttons">
+            <button id="btn-next-level" class="btn-primary" type="button">Next Level →</button>
+            <button id="btn-win-replay" class="btn-secondary" type="button">Replay Level</button>
+            <button id="btn-win-levels" class="btn-secondary" type="button">All Levels</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over / Lose Overlay -->
+      <div id="overlay-lose" class="overlay">
+        <div class="overlay-card overlay-danger">
+          <div class="crest crest-danger">✖</div>
+          <p class="eyebrow">THE SEAL HOLDS</p>
+          <h2 id="lose-title">Quest Interrupted</h2>
+          <p class="subtitle" id="lose-reason">The enchanted guardians overwhelmed you.</p>
+          <div class="overlay-buttons">
+            <button id="btn-lose-retry" class="btn-primary" type="button">Retry Level (R)</button>
+            <button id="btn-lose-levels" class="btn-secondary" type="button">Select Level</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Touch / On-screen controls for mobile or mouse testing -->
+    <footer class="touch-bar">
+      <div class="dpad" aria-label="Directional Controls">
+        <button class="dpad-btn" data-dir="up" type="button" aria-label="Move Up">▲</button>
+        <div class="dpad-mid">
+          <button class="dpad-btn" data-dir="left" type="button" aria-label="Move Left">◀</button>
+          <button class="dpad-btn" data-dir="down" type="button" aria-label="Move Down">▼</button>
+          <button class="dpad-btn" data-dir="right" type="button" aria-label="Move Right">▶</button>
+        </div>
+      </div>
+      <div class="touch-hint">Move: WASD / Arrows · Dash: Space · Restart: R</div>
+      <button id="btn-touch-dash" class="dash-touch-btn" type="button">⚡ Dash</button>
+    </footer>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
